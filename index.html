@@ -28,7 +28,7 @@ input,select{width:100%;padding:12px;font-size:17px;border-radius:12px;border:1p
 .hole{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:16px;padding:10px 12px;margin-bottom:8px}
 .num{width:38px;height:38px;border-radius:50%;background:var(--card2);display:grid;place-items:center;font-weight:700}
 .info{flex:1}.info b{font-size:15px}.info div{font-size:12px;color:var(--mu)}
-.dots{color:var(--ac);letter-spacing:2px}
+.dots{color:var(--ac);letter-spacing:2px;min-height:14px}
 .step{display:flex;align-items:center;gap:6px}
 .step button{width:40px;height:40px;border-radius:50%;border:0;background:var(--card2);color:var(--tx);font-size:22px}
 .step span{width:30px;text-align:center;font-size:22px;font-weight:700}
@@ -38,6 +38,7 @@ input,select{width:100%;padding:12px;font-size:17px;border-radius:12px;border:1p
 .bar button{flex:1;padding:14px;border:0;border-radius:14px;font-size:16px;font-weight:700}
 .pri{background:var(--ac);color:#06210f}.sec{background:var(--card2);color:var(--tx)}
 .sm{font-size:12px;color:var(--mu);line-height:1.5}
+.warn{color:var(--warn);font-size:13px;margin:6px 0 0}
 </style></head><body>
 <header><h1>⛳ Stableford</h1><div class="sub" id="sub"></div></header>
 <div class="hero"><div><div class="lbl">Stableford points</div><div class="pts" id="pts">0</div></div>
@@ -55,32 +56,36 @@ input,select{width:100%;padding:12px;font-size:17px;border-radius:12px;border:1p
 <div class="card"><div class="grid"><div><div class="lbl">Course HCP</div><b style="font-size:30px" id="ch"></b></div><div><div class="lbl">Playing HCP</div><b style="font-size:30px;color:var(--ac)" id="ph"></b></div></div>
 <p class="sm">Points = 2 + par + strokes received − gross (min 0). Allowance 95% is the usual individual Stableford setting.</p></div></div>
 
-<div class="panel" id="c"><div class="card sm">Enter par and stroke index (SI) from your scorecard.</div><div id="cl"></div></div>
+<div class="panel" id="c"><div class="card sm">Enter par and stroke index (SI) from your scorecard. Each SI from 1 to 18 should be used once.<div class="warn" id="siw"></div></div><div id="cl"></div></div>
 
 <div class="bar"><button class="sec" id="clr">Clear round</button><button class="pri" id="sv">Save</button></div>
 <script>
 const $=id=>document.getElementById(id);
 let par=[4,4,3,5,4,4,3,5,4,4,4,3,5,4,4,3,5,4],si=[7,3,15,1,11,5,17,9,13,8,4,16,2,10,6,18,12,14],g=Array(18).fill(null);
 const KEY='stbl1';
-try{const d=JSON.parse(localStorage[KEY]||'null');if(d){par=d.par;si=d.si;g=d.g;['hi','al','sl','cr','md'].forEach(k=>$(k).value=d[k])}}catch(e){}
+try{const d=JSON.parse(localStorage[KEY]||'null');if(d){par=d.par;si=d.si;g=d.g;['hi','al','sl','cr','md'].forEach(k=>{if(d[k]!=null)$(k).value=d[k]})}}catch(e){}
 function save(){localStorage[KEY]=JSON.stringify({par,si,g,hi:$('hi').value,al:$('al').value,sl:$('sl').value,cr:$('cr').value,md:$('md').value})}
 function rec(ph,s){return ph>=0?Math.floor(ph/18)+(s<=ph%18?1:0):(s>18+ph?-1:0)}
 function build(){
- $('s').innerHTML=par.map((p,i)=>`<div class="hole"><div class="num">${i+1}</div><div class="info"><b>Par ${p} · SI ${si[i]}</b><div class="dots" id="d${i}"></div></div>
+ $('s').innerHTML=par.map((p,i)=>`<div class="hole"><div class="num">${i+1}</div><div class="info"><b id="i${i}"></b><div class="dots" id="d${i}"></div></div>
  <div class="step"><button data-i="${i}" data-d="-1">−</button><span id="g${i}"></span><button data-i="${i}" data-d="1">+</button></div><div class="badge" id="b${i}">–</div></div>`).join('');
  $('cl').innerHTML=par.map((p,i)=>`<div class="card"><div class="grid"><div class="f"><label>Hole ${i+1} par</label><input type="number" inputmode="numeric" data-k="p" data-i="${i}" value="${p}"></div><div class="f"><label>Hole ${i+1} SI</label><input type="number" inputmode="numeric" data-k="s" data-i="${i}" value="${si[i]}"></div></div></div>`).join('')}
 function calc(){
- const hi=+$('hi').value,sl=+$('sl').value,cr=+$('cr').value,al=+$('al').value/100,net=$('md').value=='net';
+ const hi=+$('hi').value||0,sl=+$('sl').value||113,cr=+$('cr').value||0,al=(+$('al').value||0)/100,net=$('md').value=='net';
  const ch=Math.round(hi*sl/113+(cr-par.reduce((a,b)=>a+b,0))),ph=Math.round(ch*al);
  $('ch').textContent=ch;$('ph').textContent=ph;$('sub').textContent=`Playing handicap ${ph} · ${net?'Net':'Gross'}`;
+ const used=si.filter(x=>x>=1&&x<=18);const ok=new Set(used).size==18&&used.length==18;
+ $('siw').textContent=ok?'':'⚠ Stroke index values are not a unique 1–18 set.';
  let P=0,G=0,N=0,t=0;
- for(let i=0;i<18;i++){const r=net?rec(ph,si[i]):0;$('d'+i).textContent=r>0?'●'.repeat(r):'';
-  $('g'+i).textContent=g[i]??'–';const b=$('b'+i);
+ for(let i=0;i<18;i++){const r=net?rec(ph,si[i]):0;
+  $('i'+i).textContent='Par '+par[i]+' · SI '+si[i];
+  $('d'+i).textContent=r>0?'●'.repeat(r):(r<0?'−1 stroke':'');
+  $('g'+i).textContent=g[i]==null?'–':g[i];const b=$('b'+i);
   if(g[i]==null){b.textContent='–';b.className='badge';continue}
   const pts=Math.max(0,2+par[i]+r-g[i]);b.textContent=pts;b.className='badge p'+Math.min(pts,5);P+=pts;G+=g[i];N+=g[i]-r;t++}
  $('pts').textContent=P;$('thru').textContent=t+'/18';$('gn').textContent=t?G+' / '+N:'–'}
 document.addEventListener('click',e=>{const b=e.target;
- if(b.dataset.t){document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x==b));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('on',x.id==b.dataset.t))}
+ if(b.dataset.t){document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x==b));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('on',x.id==b.dataset.t));calc()}
  if(b.dataset.d){const i=+b.dataset.i,d=+b.dataset.d;g[i]=g[i]==null?par[i]:Math.max(1,g[i]+d);calc();save();navigator.vibrate&&navigator.vibrate(5)}});
 document.addEventListener('input',e=>{const t=e.target;if(t.dataset.k){(t.dataset.k=='p'?par:si)[+t.dataset.i]=+t.value}calc();save()});
 $('clr').onclick=()=>{if(confirm('Clear all scores?')){g=Array(18).fill(null);calc();save()}};
