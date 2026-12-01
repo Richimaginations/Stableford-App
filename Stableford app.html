@@ -1,0 +1,89 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Stableford">
+<meta name="theme-color" content="#0b2418">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%230b2418'/%3E%3Ctext x='50' y='68' font-size='56' text-anchor='middle'%3E%E2%9B%B3%3C/text%3E%3C/svg%3E">
+<title>Stableford</title>
+<style>
+:root{--bg:#0b2418;--card:#143323;--card2:#1b4430;--ac:#8fe36f;--tx:#eef6f0;--mu:#8fb09c;--bad:#ff7b72;--warn:#ffc857}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,system-ui,sans-serif;background:linear-gradient(180deg,#0b2418,#071a11);color:var(--tx);
+padding:env(safe-area-inset-top) 0 calc(90px + env(safe-area-inset-bottom));min-height:100vh}
+header{padding:18px 18px 8px}h1{margin:0;font-size:28px;letter-spacing:-.5px}
+.sub{color:var(--mu);font-size:14px}
+.hero{margin:10px 16px;padding:18px;border-radius:22px;background:linear-gradient(135deg,#2a7a4b,#14502f);box-shadow:0 8px 24px #0006;display:flex;justify-content:space-between;align-items:center}
+.pts{font-size:64px;font-weight:800;line-height:1}.lbl{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:#cfeedb}
+.stat{text-align:right}.stat b{font-size:22px;display:block}
+.tabs{display:flex;margin:14px 16px;background:var(--card);border-radius:12px;padding:4px}
+.tabs button{flex:1;padding:10px;border:0;background:none;color:var(--mu);font-size:15px;font-weight:600;border-radius:9px}
+.tabs button.on{background:var(--card2);color:var(--ac)}
+.panel{display:none;margin:0 16px}.panel.on{display:block}
+.card{background:var(--card);border-radius:18px;padding:14px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.f label{display:block;font-size:12px;color:var(--mu);margin-bottom:4px}
+input,select{width:100%;padding:12px;font-size:17px;border-radius:12px;border:1px solid #2c5a42;background:#0d2a1c;color:var(--tx)}
+.hole{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:16px;padding:10px 12px;margin-bottom:8px}
+.num{width:38px;height:38px;border-radius:50%;background:var(--card2);display:grid;place-items:center;font-weight:700}
+.info{flex:1}.info b{font-size:15px}.info div{font-size:12px;color:var(--mu)}
+.dots{color:var(--ac);letter-spacing:2px}
+.step{display:flex;align-items:center;gap:6px}
+.step button{width:40px;height:40px;border-radius:50%;border:0;background:var(--card2);color:var(--tx);font-size:22px}
+.step span{width:30px;text-align:center;font-size:22px;font-weight:700}
+.badge{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-weight:800;background:#0d2a1c;color:var(--mu)}
+.p0{background:#4a1f1f;color:var(--bad)}.p1{background:#4a3b17;color:var(--warn)}.p2{background:#2a3a30;color:#fff}.p3,.p4,.p5{background:#1f5a34;color:var(--ac)}
+.bar{position:fixed;bottom:0;left:0;right:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:#071a11ee;backdrop-filter:blur(14px);display:flex;gap:10px}
+.bar button{flex:1;padding:14px;border:0;border-radius:14px;font-size:16px;font-weight:700}
+.pri{background:var(--ac);color:#06210f}.sec{background:var(--card2);color:var(--tx)}
+.sm{font-size:12px;color:var(--mu);line-height:1.5}
+</style></head><body>
+<header><h1>⛳ Stableford</h1><div class="sub" id="sub"></div></header>
+<div class="hero"><div><div class="lbl">Stableford points</div><div class="pts" id="pts">0</div></div>
+<div class="stat"><div class="lbl">Thru</div><b id="thru">0/18</b><div class="lbl" style="margin-top:8px">Gross / Net</div><b id="gn">–</b></div></div>
+<div class="tabs"><button class="on" data-t="s">Scorecard</button><button data-t="h">Handicap</button><button data-t="c">Course</button></div>
+
+<div class="panel on" id="s"></div>
+
+<div class="panel" id="h"><div class="card"><div class="grid">
+<div class="f"><label>Handicap Index</label><input id="hi" type="number" inputmode="decimal" step="0.1" value="15"></div>
+<div class="f"><label>Allowance %</label><input id="al" type="number" inputmode="numeric" value="95"></div>
+<div class="f"><label>Slope</label><input id="sl" type="number" inputmode="numeric" value="130"></div>
+<div class="f"><label>Course Rating</label><input id="cr" type="number" inputmode="decimal" step="0.1" value="71.5"></div>
+<div class="f" style="grid-column:span 2"><label>Mode</label><select id="md"><option value="net">Net Stableford</option><option value="gross">Gross Stableford</option></select></div></div></div>
+<div class="card"><div class="grid"><div><div class="lbl">Course HCP</div><b style="font-size:30px" id="ch"></b></div><div><div class="lbl">Playing HCP</div><b style="font-size:30px;color:var(--ac)" id="ph"></b></div></div>
+<p class="sm">Points = 2 + par + strokes received − gross (min 0). Allowance 95% is the usual individual Stableford setting.</p></div></div>
+
+<div class="panel" id="c"><div class="card sm">Enter par and stroke index (SI) from your scorecard.</div><div id="cl"></div></div>
+
+<div class="bar"><button class="sec" id="clr">Clear round</button><button class="pri" id="sv">Save</button></div>
+<script>
+const $=id=>document.getElementById(id);
+let par=[4,4,3,5,4,4,3,5,4,4,4,3,5,4,4,3,5,4],si=[7,3,15,1,11,5,17,9,13,8,4,16,2,10,6,18,12,14],g=Array(18).fill(null);
+const KEY='stbl1';
+try{const d=JSON.parse(localStorage[KEY]||'null');if(d){par=d.par;si=d.si;g=d.g;['hi','al','sl','cr','md'].forEach(k=>$(k).value=d[k])}}catch(e){}
+function save(){localStorage[KEY]=JSON.stringify({par,si,g,hi:$('hi').value,al:$('al').value,sl:$('sl').value,cr:$('cr').value,md:$('md').value})}
+function rec(ph,s){return ph>=0?Math.floor(ph/18)+(s<=ph%18?1:0):(s>18+ph?-1:0)}
+function build(){
+ $('s').innerHTML=par.map((p,i)=>`<div class="hole"><div class="num">${i+1}</div><div class="info"><b>Par ${p} · SI ${si[i]}</b><div class="dots" id="d${i}"></div></div>
+ <div class="step"><button data-i="${i}" data-d="-1">−</button><span id="g${i}"></span><button data-i="${i}" data-d="1">+</button></div><div class="badge" id="b${i}">–</div></div>`).join('');
+ $('cl').innerHTML=par.map((p,i)=>`<div class="card"><div class="grid"><div class="f"><label>Hole ${i+1} par</label><input type="number" inputmode="numeric" data-k="p" data-i="${i}" value="${p}"></div><div class="f"><label>Hole ${i+1} SI</label><input type="number" inputmode="numeric" data-k="s" data-i="${i}" value="${si[i]}"></div></div></div>`).join('')}
+function calc(){
+ const hi=+$('hi').value,sl=+$('sl').value,cr=+$('cr').value,al=+$('al').value/100,net=$('md').value=='net';
+ const ch=Math.round(hi*sl/113+(cr-par.reduce((a,b)=>a+b,0))),ph=Math.round(ch*al);
+ $('ch').textContent=ch;$('ph').textContent=ph;$('sub').textContent=`Playing handicap ${ph} · ${net?'Net':'Gross'}`;
+ let P=0,G=0,N=0,t=0;
+ for(let i=0;i<18;i++){const r=net?rec(ph,si[i]):0;$('d'+i).textContent=r>0?'●'.repeat(r):'';
+  $('g'+i).textContent=g[i]??'–';const b=$('b'+i);
+  if(g[i]==null){b.textContent='–';b.className='badge';continue}
+  const pts=Math.max(0,2+par[i]+r-g[i]);b.textContent=pts;b.className='badge p'+Math.min(pts,5);P+=pts;G+=g[i];N+=g[i]-r;t++}
+ $('pts').textContent=P;$('thru').textContent=t+'/18';$('gn').textContent=t?G+' / '+N:'–'}
+document.addEventListener('click',e=>{const b=e.target;
+ if(b.dataset.t){document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x==b));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('on',x.id==b.dataset.t))}
+ if(b.dataset.d){const i=+b.dataset.i,d=+b.dataset.d;g[i]=g[i]==null?par[i]:Math.max(1,g[i]+d);calc();save();navigator.vibrate&&navigator.vibrate(5)}});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset.k){(t.dataset.k=='p'?par:si)[+t.dataset.i]=+t.value}calc();save()});
+$('clr').onclick=()=>{if(confirm('Clear all scores?')){g=Array(18).fill(null);calc();save()}};
+$('sv').onclick=()=>{save();$('sv').textContent='Saved ✓';setTimeout(()=>$('sv').textContent='Save',1200)};
+build();calc();
+</script></body></html>
